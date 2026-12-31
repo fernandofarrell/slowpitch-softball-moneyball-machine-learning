@@ -524,13 +524,17 @@ with tab3:
         paper_bgcolor="#E6E8FF",
         plot_bgcolor="#E6E8FF",
         font=dict(family="DM Sans, sans-serif", color="#0A0E5C", size=12),
+        dragmode=False,  # Matikan drag-to-zoom
+        hovermode="closest",  # Tap di HP langsung nempel ke batang terdekat
         xaxis=dict(
+            fixedrange=True,  # Kunci sumbu X
             range=[0, 58],
             title_font=dict(color="#0A0E5C"),
             tickfont=dict(color="#0A0E5C"),
             gridcolor="#C7CCFF",
         ),
         yaxis=dict(
+            fixedrange=True,  # Kunci sumbu Y
             title="",
             tickfont=dict(color="#0A0E5C", size=12),
             categoryorder="total ascending",
@@ -546,7 +550,12 @@ with tab3:
         ),
         margin=dict(l=10, r=35, t=50, b=10),
     )
-    st.plotly_chart(fig_bar, use_container_width=True)
+
+    st.plotly_chart(
+        fig_bar,
+        use_container_width=True,
+        config={"displayModeBar": False, "scrollZoom": False},
+    )
 
     st.markdown(
         """
