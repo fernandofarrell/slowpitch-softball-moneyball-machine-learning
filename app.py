@@ -198,9 +198,16 @@ st.markdown(
     <div class="header-container">
         <span class="retro-badge">/ SLOWPITCH TOURNAMENT LAB</span>
         <h1 style="margin: 0; font-size: 38px; line-height: 1.1;">SLOWPITCH SOFTBALL MONEYBALL</h1>
-        <p style="margin: 5px 0 0 0; color: #C7CCFF; font-size: 14px; font-weight: 500;">
-            Win probability simulator and tournament analytics based on 63 co-ed slowpitch games (126 team performances).
-        </p>
+        <p style='color: #C7CCFF; font-size: 15px; line-height: 1.5; margin-top: -6px; margin-bottom: 14px;'>
+        End-to-end machine learning simulator and tournament analytics based on <strong>63 co-ed slowpitch softball games</strong>
+        (126 team performances & 1,733 batter records) from <strong>CDJ 2026 (Catalyst Dominates Jakarta)</strong>,
+        a major slowpitch softball tournament held in Jakarta.
+        <br>
+        <span style='font-size: 13px; color: #9FA8FF;'>
+            Data Source: Scraped & structured from official live box scores at
+            <a href='https://cdj-live.site' target='_blank' style='color: #FF55C4; text-decoration: none;'>cdj-live.site</a>.
+        </span>
+    </p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -214,153 +221,241 @@ tab1, tab2, tab3, tab4 = st.tabs([
 ])
 
 with tab1:
-    st.markdown("<h3 style='margin-bottom: 20px;'>Match Scenario Simulator</h3>", unsafe_allow_html=True)
+    sim_mode = st.radio(
+        "Simulation Mode",
+        ["Manual Sliders", "Team vs Team Matchup"],
+        horizontal=True,
+    )
 
-    input_col, result_col = st.columns([2, 1], gap="large")
+    if sim_mode == "Manual Sliders":
 
-    with input_col:
-        off_col, def_col = st.columns(2, gap="medium")
+        st.markdown("<h3 style='margin-bottom: 20px;'>Match Scenario Simulator</h3>", unsafe_allow_html=True)
 
-        with off_col:
-            st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-bottom: 12px;'>Batting & Offense</h4>", unsafe_allow_html=True)
-            
-            team_ops = st.slider(
-                "Batting Performance (OPS)",
-                min_value=0.400,
-                max_value=2.000,
-                value=float(round(df["team_OPS"].median(), 3)),
-                step=0.010,
-                format="%.3f",
-                help="On-Base Percentage + Slugging Percentage. Overall hitting power & base-reaching ability.",
-            )
-            
-            plate_discipline = st.slider(
-                "Plate Discipline (Walk Rate)",
-                min_value=0.00,
-                max_value=0.40,
-                value=float(round(df["plate_discipline"].median(), 2)),
-                step=0.01,
-                format="%.2f",
-                help="Walks per plate appearance. Ability to draw walks and avoid chasing.",
-            )
+        input_col, result_col = st.columns([2, 1], gap="large")
 
-            st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-top: 24px; margin-bottom: 12px;'>Fielding & Defense</h4>", unsafe_allow_html=True)
-            
-            errors = st.slider(
-                "Fielding Errors (E)",
-                min_value=0,
-                max_value=12,
-                value=int(df["E"].median()),
-                step=1,
-                help="Total defensive errors committed per game.",
-            )
-            
-            unearned_run_ratio = st.slider(
-                "Runs Allowed from Errors (%)",
-                min_value=0.00,
-                max_value=1.00,
-                value=float(round(df["unearned_run_ratio"].median(), 2)),
-                step=0.05,
-                format="%.2f",
-                help="Percentage of opponent runs that scored due to fielding errors (unearned runs).",
-            )
+        with input_col:
+            off_col, def_col = st.columns(2, gap="medium")
 
-        with def_col:
-            st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-bottom: 12px;'>Pitching Control</h4>", unsafe_allow_html=True)
-            
-            whip = st.slider(
-                "Pitching Control (WHIP)",
-                min_value=0.50,
-                max_value=8.00,
-                value=float(round(df["whip"].median(), 2)),
-                step=0.10,
-                format="%.2f",
-                help="Walks + Hits per Inning Pitched. Baserunners allowed per inning (lower is better).",
-            )
-            
-            strike_pct = st.slider(
-                "Strike Percentage",
-                min_value=0.30,
-                max_value=0.95,
-                value=float(round(df["strike_pct"].median(), 2)),
-                step=0.01,
-                format="%.2f",
-                help="Percentage of total pitches thrown for strikes.",
-            )
-            
-            walk_rate_allowed = st.slider(
-                "Walk Rate Allowed",
-                min_value=0.00,
-                max_value=0.40,
-                value=float(round(df["walk_rate_allowed"].median(), 2)),
-                step=0.01,
-                format="%.2f",
-                help="Percentage of batters walked by your pitcher.",
-            )
+            with off_col:
+                st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-bottom: 12px;'>Batting & Offense</h4>", unsafe_allow_html=True)
+                
+                team_ops = st.slider(
+                    "Batting Performance (OPS)",
+                    min_value=0.400,
+                    max_value=2.000,
+                    value=float(round(df["team_OPS"].median(), 3)),
+                    step=0.010,
+                    format="%.3f",
+                    help="On-Base Percentage + Slugging Percentage. Overall hitting power & base-reaching ability.",
+                )
+                
+                plate_discipline = st.slider(
+                    "Plate Discipline (Walk Rate)",
+                    min_value=0.00,
+                    max_value=0.40,
+                    value=float(round(df["plate_discipline"].median(), 2)),
+                    step=0.01,
+                    format="%.2f",
+                    help="Walks per plate appearance. Ability to draw walks and avoid chasing.",
+                )
 
-            st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-top: 24px; margin-bottom: 12px;'>Team Roster</h4>", unsafe_allow_html=True)
-            female_pitcher = st.toggle("Female Pitcher in Lineup", value=False)
+                st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-top: 24px; margin-bottom: 12px;'>Fielding & Defense</h4>", unsafe_allow_html=True)
+                
+                errors = st.slider(
+                    "Fielding Errors (E)",
+                    min_value=0,
+                    max_value=12,
+                    value=int(df["E"].median()),
+                    step=1,
+                    help="Total defensive errors committed per game.",
+                )
+                
+                unearned_run_ratio = st.slider(
+                    "Runs Allowed from Errors (%)",
+                    min_value=0.00,
+                    max_value=1.00,
+                    value=float(round(df["unearned_run_ratio"].median(), 2)),
+                    step=0.05,
+                    format="%.2f",
+                    help="Percentage of opponent runs that scored due to fielding errors (unearned runs).",
+                )
 
-    # predict using inputs ordered identical to features
-    input_df = pd.DataFrame([{
-        "team_OPS": team_ops,
-        "plate_discipline": plate_discipline,
-        "strike_pct": strike_pct,
-        "walk_rate_allowed": walk_rate_allowed,
-        "whip": whip,
-        "has_female_pitcher": int(female_pitcher),
-        "E": errors,
-        "unearned_run_ratio": unearned_run_ratio,
-    }])
+            with def_col:
+                st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-bottom: 12px;'>Pitching Control</h4>", unsafe_allow_html=True)
+                
+                whip = st.slider(
+                    "Pitching Control (WHIP)",
+                    min_value=0.50,
+                    max_value=8.00,
+                    value=float(round(df["whip"].median(), 2)),
+                    step=0.10,
+                    format="%.2f",
+                    help="Walks + Hits per Inning Pitched. Baserunners allowed per inning (lower is better).",
+                )
+                
+                strike_pct = st.slider(
+                    "Strike Percentage",
+                    min_value=0.30,
+                    max_value=0.95,
+                    value=float(round(df["strike_pct"].median(), 2)),
+                    step=0.01,
+                    format="%.2f",
+                    help="Percentage of total pitches thrown for strikes.",
+                )
+                
+                walk_rate_allowed = st.slider(
+                    "Walk Rate Allowed",
+                    min_value=0.00,
+                    max_value=0.40,
+                    value=float(round(df["walk_rate_allowed"].median(), 2)),
+                    step=0.01,
+                    format="%.2f",
+                    help="Percentage of batters walked by your pitcher.",
+                )
 
-    win_prob = model.predict_proba(input_df)[0][1]
+                st.markdown("<h4 style='font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px; color: #FF55C4; margin-top: 24px; margin-bottom: 12px;'>Team Roster</h4>", unsafe_allow_html=True)
+                female_pitcher = st.toggle("Female Pitcher in Lineup", value=False)
 
-    with result_col:
-        st.markdown(
-            f"""
-            <div class="retro-card" style="text-align: center;">
-                <div class="retro-badge">PREDICTION ENGINE</div>
-                <h4 style="margin: 10px 0 5px 0; font-size: 15px; color: #C7CCFF;">WIN PROBABILITY</h4>
-                <div style="font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; color: #0000FF; line-height: 1; margin: 10px 0;">
-                    {win_prob:.1%}
+        # predict using inputs ordered identical to features
+        input_df = pd.DataFrame([{
+            "team_OPS": team_ops,
+            "plate_discipline": plate_discipline,
+            "strike_pct": strike_pct,
+            "walk_rate_allowed": walk_rate_allowed,
+            "whip": whip,
+            "has_female_pitcher": int(female_pitcher),
+            "E": errors,
+            "unearned_run_ratio": unearned_run_ratio,
+        }])
+
+        win_prob = model.predict_proba(input_df)[0][1]
+
+        with result_col:
+            st.markdown(
+                f"""
+                <div class="retro-card" style="text-align: center;">
+                    <div class="retro-badge">PREDICTION ENGINE</div>
+                    <h4 style="margin: 10px 0 5px 0; font-size: 15px; color: #C7CCFF;">WIN PROBABILITY</h4>
+                    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; color: #0000FF; line-height: 1; margin: 10px 0;">
+                        {win_prob:.1%}
+                    </div>
                 </div>
-            </div>
-            """,
+                """,
+                unsafe_allow_html=True,
+            )
+
+            st.progress(float(win_prob))
+
+            if win_prob >= 0.65:
+                st.markdown(
+                    """
+                    <div class="retro-alert alert-win">
+                        <strong>★ Strong Favorite</strong><br>
+                        High win probability. Strong pitching control combined with healthy batting output correlates heavily with tournament victories.
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            elif win_prob >= 0.45:
+                st.markdown(
+                    """
+                    <div class="retro-alert alert-mid">
+                        <strong>✦ Close Matchup</strong><br>
+                        Toss-up scenario. Minor details like reducing fielding errors or limiting free bases will decide the outcome.
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    """
+                    <div class="retro-alert alert-loss">
+                        <strong>⚠ Underdog Position</strong><br>
+                        Low win probability. Consider lowering allowed baserunners (WHIP) or boosting batting power (OPS) to shift the odds.
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+        pass
+
+    else:
+        st.markdown("<h3>Head-to-Head Matchup Simulator</h3>", unsafe_allow_html=True)
+        st.markdown(
+            "<p style='color: #C7CCFF; margin-top: -8px; margin-bottom: 16px;'>"
+            "Compare two CDJ 2026 teams using their tournament averages. Predictions are powered by the ML model (not just raw win rate)."
+            "</p>",
             unsafe_allow_html=True,
         )
 
-        st.progress(float(win_prob))
+        # Ambil daftar tim dari df (sesuaikan nama variabel dataframe utama lu, misal df atau df_master)
+        all_teams = sorted(df["team_name"].dropna().unique())
+        c_t1, c_t2 = st.columns(2)
+        with c_t1:
+            idx_a = all_teams.index("Catalyst Invetra") if "Catalyst Invetra" in all_teams else 0
+            team_a = st.selectbox("Team A", all_teams, index=idx_a, key="duel_a")
+        with c_t2:
+            idx_b = 1 if idx_a == 0 else 0
+            team_b = st.selectbox("Team B", all_teams, index=idx_b, key="duel_b")
 
-        if win_prob >= 0.65:
-            st.markdown(
-                """
-                <div class="retro-alert alert-win">
-                    <strong>★ Strong Favorite</strong><br>
-                    High win probability. Strong pitching control combined with healthy batting output correlates heavily with tournament victories.
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        elif win_prob >= 0.45:
-            st.markdown(
-                """
-                <div class="retro-alert alert-mid">
-                    <strong>✦ Close Matchup</strong><br>
-                    Toss-up scenario. Minor details like reducing fielding errors or limiting free bases will decide the outcome.
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        if team_a == team_b:
+            st.warning("Pilih dua tim yang berbeda untuk simulasi duel.")
         else:
+            # Ambil fitur persis seperti yang dipakai saat training model.pkl
+            feat_cols = list(model.feature_names_in_)
+            avg_a = df[df["team_name"] == team_a][feat_cols].mean().to_frame().T
+            avg_b = df[df["team_name"] == team_b][feat_cols].mean().to_frame().T
+
+            # Prediksi probabilitas menang masing-masing, lalu normalisasi head-to-head
+            prob_a_raw = model.predict_proba(avg_a)[0][1]
+            prob_b_raw = model.predict_proba(avg_b)[0][1]
+            prob_a = (prob_a_raw / (prob_a_raw + prob_b_raw)) * 100
+            prob_b = 100 - prob_a
+
+            winner = team_a if prob_a >= prob_b else team_b
+            edge_val = abs(prob_a - prob_b)
+
+            # Headline Prediksi
+            col_res1, col_res2 = st.columns(2)
+            col_res1.metric(f"{team_a} Win Prob", f"{prob_a:.1f}%")
+            col_res2.metric(f"{team_b} Win Prob", f"{prob_b:.1f}%")
+
+            # Key Mismatch Comparison (WHIP & OPS)
+            whip_a = avg_a["whip"].values[0] if "whip" in avg_a.columns else 0
+            whip_b = avg_b["whip"].values[0] if "whip" in avg_b.columns else 0
+            ops_a = avg_a["team_OPS"].values[0] if "team_OPS" in avg_a.columns else 0
+            ops_b = avg_b["team_OPS"].values[0] if "team_OPS" in avg_b.columns else 0
+
+            whip_edge = team_a if whip_a < whip_b else team_b  # WHIP lebih kecil lebih bagus
+            ops_edge = team_a if ops_a > ops_b else team_b     # OPS lebih besar lebih bagus
+
             st.markdown(
-                """
-                <div class="retro-alert alert-loss">
-                    <strong>⚠ Underdog Position</strong><br>
-                    Low win probability. Consider lowering allowed baserunners (WHIP) or boosting batting power (OPS) to shift the odds.
+                f"""
+                <div class="retro-card" style="margin-top: 12px;">
+                    <h4 style="margin-top: 0; margin-bottom: 10px; font-family: Space Grotesk, sans-serif; text-transform: uppercase;">
+                        Key Mismatch Report — Edge: {winner} (+{edge_val:.1f}%)
+                    </h4>
+                    <ul style="margin: 0; padding-left: 20px; line-height: 1.6; font-size: 14px;">
+                        <li><strong>Pitching Control (WHIP — lower is better):</strong> {team_a} ({whip_a:.2f}) vs {team_b} ({whip_b:.2f}) → <strong>{whip_edge} leads</strong>.</li>
+                        <li><strong>Offensive Firepower (Team OPS):</strong> {team_a} ({ops_a:.3f}) vs {team_b} ({ops_b:.3f}) → <strong>{ops_edge} leads</strong>.</li>
+                        <li><strong>Why not just Win Rate?</strong> Because our ML model weights Pitching Control (WHIP: 47.0%) heavier than Slugging (OPS: 30.3%), a team with tighter pitching can out-predict a higher-slugging opponent.</li>
+                    </ul>
                 </div>
                 """,
                 unsafe_allow_html=True,
-            )
+            )    
+
+    st.markdown(
+            """
+            Metrics Glossary (For Non-Softball Readers)
+            
+            * **WHIP (Walks + Hits per Inning Pitched):** Measures pitching control. **Lower is better** (means the pitcher allows fewer runners on base).
+            * **Team OPS (On-Base Plus Slugging):** Measures overall team offense, combining how often players reach base and how hard they hit. **Higher is better**.
+            * **Plate Discipline / BB%:** How often batters draw a Walk (free pass to 1st base) instead of swinging at bad pitches.
+            * **Strike %:** Percentage of pitches thrown in the strike zone.
+            * **Walk Rate Allowed:** Percentage of batters the pitcher gives a free base to.
+            """
+        )
+
 
 with tab2:
     st.markdown("<h3>Batting Output vs Pitching Control</h3>", unsafe_allow_html=True)
@@ -438,6 +533,19 @@ with tab2:
         config={"displayModeBar": False, "scrollZoom": False},
     )
 
+    st.markdown(
+                """
+
+                Metrics Glossary (For Non-Softball Readers)
+
+
+                * **X-Axis — Team OPS:** Overall offensive strength (reaching base + hitting power). Further right = stronger offense.
+                * **Y-Axis — WHIP (Reversed):** Pitching control (runners allowed per inning). Higher up = lower WHIP = better pitching.
+                * **Win Rate:** Percentage of tournament games won by the team.
+                """
+            )
+
+        
 with tab3:
     st.markdown("<h3>What Actually Wins Slowpitch Softball Games?</h3>", unsafe_allow_html=True)
     st.markdown("<p style='color: #C7CCFF; margin-top: -8px; margin-bottom: 25px;'>Data-driven breakdown showing which team attributes contribute most to winning.</p>", unsafe_allow_html=True)
@@ -581,7 +689,74 @@ with tab3:
         unsafe_allow_html=True,
     )
 
+    # MYTHBUSTER SECTION 
+    #Hitung Home vs Away Win Rate
+    home_wr = df[df["side"].str.upper() == "HOME"]["result_win"].mean() * 100
+    away_wr = df[df["side"].str.upper() == "AWAY"]["result_win"].mean() * 100
+    home_text = (
+        f"HOME teams won <strong>{home_wr:.1f}%</strong> of games vs AWAY teams at <strong>{away_wr:.1f}%</strong> — "
+        f"almost 50/50, meaning batting last gives practically no advantage."
+    )
+
+    # Hitung Walks (b_BB) vs Hits (b_H) per game
+    more_bb_wins, more_bb_total = 0, 0
+    more_h_wins, more_h_total = 0, 0
+
+    for _, g in df.groupby("game_id"):
+        if len(g) == 2:
+            r0, r1 = g.iloc[0], g.iloc[1]
+            if r0["b_BB"] != r1["b_BB"]:
+                more_bb_total += 1
+                top_bb = r0 if r0["b_BB"] > r1["b_BB"] else r1
+                if top_bb["result_win"] == 1:
+                    more_bb_wins += 1
+            if r0["b_H"] != r1["b_H"]:
+                more_h_total += 1
+                top_h = r0 if r0["b_H"] > r1["b_H"] else r1
+                if top_h["result_win"] == 1:
+                    more_h_wins += 1
+
+    bb_wr = (more_bb_wins / more_bb_total * 100) if more_bb_total else 0
+    h_wr = (more_h_wins / more_h_total * 100) if more_h_total else 0
+    walk_hit_text = (
+        f"Teams that drew <strong>more Walks (BB)</strong> than their opponent won <strong>{bb_wr:.1f}%</strong> of the time "
+        f"({more_bb_wins}/{more_bb_total} games), while teams with <strong>more Hits (H)</strong> won <strong>{h_wr:.1f}%</strong> "
+        f"of the time ({more_h_wins}/{more_h_total} games)."
+    )
+
+    st.markdown(
+        f"""
+        <div class="retro-card" style="margin-top: 16px;">
+            <h4 style="margin-top: 0; margin-bottom: 12px; font-family: Space Grotesk, sans-serif; text-transform: uppercase; font-size: 16px;">
+                Tournament Mythbusters (CDJ 2026 Data)
+            </h4>
+            <ul style="margin: 0; padding-left: 20px; line-height: 1.6; font-size: 14px;">
+                <li style="margin-bottom: 10px;">
+                    <strong>Does Home / Away Matter?</strong> {home_text}
+                </li>
+                <li>
+                    <strong>Walks vs Hits:</strong> {walk_hit_text}
+                </li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     import re
+
+    st.markdown(
+                """
+                
+                Metrics Glossary (For Non-Softball Readers)
+                
+                * **Feature Importance (SHAP):** Shows how much each metric contributes to the ML model's win prediction.
+                * **WHIP:** Pitching control (Walks + Hits allowed per inning). Lower is better.
+                * **Team OPS:** Combined hitting and on-base efficiency. Higher is better.
+                * **Walks (BB):** Base on Balls, when a batter reaches 1st base without hitting because the pitcher threw 4 balls outside the strike zone.
+                * **Hits (H):** When a batter successfully hits the ball into fair play and reaches base.
+                """
+            )
 
 @st.cache_data
 def load_batters_data():
@@ -606,6 +781,9 @@ def load_batters_data():
     df_b["Player"] = [p[0] for p in parsed]
     df_b["Gender"] = [p[1] for p in parsed]
     return df_b
+
+
+    
 
 with tab4:
     st.markdown("<h3>Moneyball Lineup Optimizer & Player Comparison</h3>", unsafe_allow_html=True)
@@ -739,4 +917,67 @@ with tab4:
             fig_batters,
             use_container_width=True,
             config={"displayModeBar": False, "scrollZoom": False},
+        )
+
+#THE UNDERRATED PLAYERS 
+        st.markdown("---")
+        st.markdown("#### The Underrated Players (Moneyball Index: OBP - AVG)")
+        st.markdown(
+            "<p style='color: #C7CCFF; margin-top: -8px; margin-bottom: 12px;'>"
+            "Players whose On-Base Percentage (OBP) is much higher than their Batting Average (AVG) — hidden value from drawing walks."
+            "</p>",
+            unsafe_allow_html=True,
+        )
+
+        scope_underrated = st.radio(
+            "Scope",
+            [f"{selected_team} Only", "All CDJ 2026 Teams"],
+            horizontal=True,
+            key="underrated_scope",
+        )
+
+        if scope_underrated == "All CDJ 2026 Teams":
+            u_df = (
+                df_batters.groupby(["Player", "team_name", "Gender"], as_index=False)
+                .agg(AB=("AB", "sum"), H=("H", "sum"), BB=("BB", "sum"), RBI=("RBI", "sum"))
+            )
+            u_df["PA"] = u_df["AB"] + u_df["BB"]
+            u_df = u_df[u_df["PA"] >= min_pa].copy()
+            u_df["AVG"] = u_df["H"] / u_df["AB"].replace(0, 1)
+            u_df["OBP"] = (u_df["H"] + u_df["BB"]) / u_df["PA"].replace(0, 1)
+            u_df["OBP_Diff"] = u_df["OBP"] - u_df["AVG"]
+            u_cols = ["Player", "team_name", "PA", "BB", "AVG", "OBP", "OBP_Diff"]
+        else:
+            u_df = agg.copy()
+            u_df["OBP_Diff"] = u_df["OBP"] - u_df["AVG"]
+            u_cols = ["Player", "PA", "BB", "AVG", "OBP", "OBP_Diff"]
+
+        top_underrated = u_df.sort_values(by=["OBP_Diff", "OBP"], ascending=[False, False]).head(10)
+
+        st.dataframe(
+            top_underrated[u_cols],
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "team_name": "Team",
+                "AVG": st.column_config.NumberColumn("AVG", format="%.3f"),
+                "OBP": st.column_config.NumberColumn("OBP", format="%.3f"),
+                "OBP_Diff": st.column_config.NumberColumn("OBP - AVG", format="+%.3f"),
+            },
+        )
+
+    st.markdown(
+            """
+
+            Metrics Glossary (For Non-Softball Readers)
+
+            * **PA (Plate Appearances):** Total times a player came up to bat (AB + BB).
+            * **AVG (Batting Average):** Hits divided by At-Bats (`H / AB`). Traditional measure of hitting accuracy.
+            * **OBP (On-Base Percentage):** How often a player reaches base via Hits or Walks (`(H + BB) / PA`). Key metric in Moneyball strategy.
+            * **OBP - AVG (Moneyball Index):** The gap between reaching base and pure hitting. A high positive gap highlights underrated players who get on base frequently through walks.
+            * **H (Hits):** Successful hits into play.
+            * **BB (Walks / Base on Balls):** Free passes to 1st base earned through patience at the plate.
+            * **RBI (Runs Batted In):** Number of teammates' runs scored as a result of this player's turn at bat.
+            * **R (Runs):** Number of times this player crossed home plate to score a point.
+            """
         )
