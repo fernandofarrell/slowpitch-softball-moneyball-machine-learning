@@ -404,12 +404,16 @@ with tab2:
         paper_bgcolor="#E6E8FF",
         plot_bgcolor="#E6E8FF",
         font=dict(family="DM Sans, sans-serif", color="#0A0E5C", size=12),
+        dragmode=False,  # Matikan drag-to-zoom
+        hovermode="closest",  # Biar tap di HP langsung nempel ke titik terdekat
         xaxis=dict(
+            fixedrange=True,  # Kunci sumbu X (nggak bisa di-zoom)
             title_font=dict(color="#0A0E5C"),
             tickfont=dict(color="#0A0E5C"),
             gridcolor="#C7CCFF",
         ),
         yaxis=dict(
+            fixedrange=True,  # Kunci sumbu Y (nggak bisa di-zoom)
             autorange="reversed",
             title_font=dict(color="#0A0E5C"),
             tickfont=dict(color="#0A0E5C"),
@@ -427,7 +431,11 @@ with tab2:
         margin=dict(l=10, r=10, t=50, b=10),
     )
 
-    st.plotly_chart(fig_quad, use_container_width=True)
+    st.plotly_chart(
+        fig_quad,
+        use_container_width=True,
+        config={"displayModeBar": False, "scrollZoom": False},
+    )
 
 with tab3:
     st.markdown("<h3>What Actually Wins Slowpitch Softball Games?</h3>", unsafe_allow_html=True)
