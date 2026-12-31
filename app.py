@@ -196,10 +196,10 @@ df = load_data()
 st.markdown(
     """
     <div class="header-container">
-        <span class="retro-badge">/ SLOWPITCH TOURNAMENT LAB</span>
+        <span class="retro-badge">/ MACHINE LEARNING • SPORTS ANALYTICS</span>
         <h1 style="margin: 0; font-size: 38px; line-height: 1.1;">SLOWPITCH SOFTBALL MONEYBALL</h1>
-        <p style='color: #C7CCFF; font-size: 15px; line-height: 1.5; margin-top: -6px; margin-bottom: 14px;'>
-        End-to-end machine learning simulator and tournament analytics based on <strong>63 co-ed slowpitch softball games</strong>
+        <p style='color: #C7CCFF; font-size: 15px; line-height: 1.5; margin-top: -6px; margin-bottom: 12px;'>
+        Machine learning simulator and tournament analytics based on <strong>63 co-ed slowpitch softball games</strong>
         (126 team performances & 1,733 batter records) from <strong>CDJ 2026 (Catalyst Dominates Jakarta)</strong>,
         a major slowpitch softball tournament held in Jakarta.
         <br>
@@ -208,6 +208,13 @@ st.markdown(
             <a href='https://cdj-live.site' target='_blank' style='color: #FF55C4; text-decoration: none;'>cdj-live.site</a>.
         </span>
     </p>
+    <div style='margin-bottom: 18px;'>
+        <a href='https://github.com/fernandofarrell/slowpitch-softball-moneyball-machine-learning' target='_blank'
+           style='display: inline-block; padding: 6px 14px; font-size: 13px; font-weight: 600;
+                  color: #FFFFFF; background-color: rgba(255, 85, 196, 0.12);
+                  border: 1px solid #FF55C4; border-radius: 999px; text-decoration: none;'>
+            View Code & Methodology on GitHub ↗
+        </a>
     </div>
     """,
     unsafe_allow_html=True,
