@@ -206,10 +206,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab1, tab2, tab3 = st.tabs([
-    "Win Probability Simulator",
-    "4-Quadrant Map",
-    "Key Moneyball Insights",
+tab1, tab2, tab3, tab4 = st.tabs([
+    "Win Simulator",
+    "Team Quadrants",
+    "Winning Factors",
+    "Lineup Optimizer",
 ])
 
 with tab1:
@@ -579,3 +580,163 @@ with tab3:
         """,
         unsafe_allow_html=True,
     )
+
+    import re
+
+@st.cache_data
+def load_batters_data():
+    df_b = pd.read_csv("cdj_batters.csv")
+
+    def parse_batter(s):
+        s = str(s).strip()
+        gender = "M" if s.endswith(" M") else ("F" if s.endswith(" F") else "-")
+        if gender != "-":
+            s = s[:-2].strip()
+        s = re.sub(r"^\d+\s+", "", s)
+        tokens = s.split()
+        pos_tags = {
+            "1B", "2B", "3B", "SS", "LF", "CF", "RF",
+            "SF", "P", "C", "EP", "DH", "POTG", "EH",
+        }
+        while tokens and tokens[-1].strip(",.").upper() in pos_tags:
+            tokens.pop()
+        return " ".join(tokens).strip(",."), gender
+
+    parsed = df_b["BATTER"].apply(parse_batter)
+    df_b["Player"] = [p[0] for p in parsed]
+    df_b["Gender"] = [p[1] for p in parsed]
+    return df_b
+
+with tab4:
+    st.markdown("<h3>Moneyball Lineup Optimizer & Player Comparison</h3>", unsafe_allow_html=True)
+    st.markdown(
+        "<p style='color: #C7CCFF; margin-top: -8px; margin-bottom: 20px;'>"
+        "Select any CDJ 2026 team to generate an optimized batting order based on OBP, Plate Discipline, and Run Production."
+        "</p>",
+        unsafe_allow_html=True,
+    )
+
+    df_batters = load_batters_data()
+    teams_list = sorted(df_batters["team_name"].dropna().unique())
+
+    col_sel1, col_sel2 = st.columns([2, 1])
+    with col_sel1:
+        default_idx = teams_list.index("Catalyst Invetra") if "Catalyst Invetra" in teams_list else 0
+        selected_team = st.selectbox("Select Team", teams_list, index=default_idx)
+    with col_sel2:
+        min_pa = st.slider("Min Plate Appearances (AB + BB)", min_value=1, max_value=15, value=5)
+
+    # Agregasi statistik per pemain untuk tim terpilih
+    team_df = df_batters[df_batters["team_name"] == selected_team]
+    agg = (
+        team_df.groupby(["Player", "Gender"], as_index=False)
+        .agg(
+            Games=("game_id", "nunique"),
+            AB=("AB", "sum"),
+            H=("H", "sum"),
+            R=("R", "sum"),
+            BB=("BB", "sum"),
+            SO=("SO", "sum"),
+            RBI=("RBI", "sum"),
+        )
+    )
+    agg["PA"] = agg["AB"] + agg["BB"]
+    agg = agg[agg["PA"] >= min_pa].copy()
+
+    if agg.empty:
+        st.warning("No players meet the minimum Plate Appearances filter. Try lowering the slider.")
+    else:
+        agg["AVG"] = (agg["H"] / agg["AB"].replace(0, 1)).round(3)
+        agg["OBP"] = ((agg["H"] + agg["BB"]) / agg["PA"].replace(0, 1)).round(3)
+        agg["BB%"] = (agg["BB"] / agg["PA"].replace(0, 1) * 100).round(1)
+        agg["Prod_Score"] = (agg["OBP"] * 50) + (agg["RBI"] * 2.5) + (agg["H"] * 1.5)
+
+        # Logika Moneyball Batting Order (Top 10)
+        pool = agg.copy()
+        lineup_rows = []
+
+        def pick_player(df_pool, sort_cols, ascending, role_label):
+            if df_pool.empty:
+                return df_pool
+            best = df_pool.sort_values(by=sort_cols, ascending=ascending).iloc[0]
+            row = best.to_dict()
+            row["Role"] = role_label
+            lineup_rows.append(row)
+            return df_pool[df_pool["Player"] != best["Player"]]
+
+        # #1 Leadoff (OBP tertinggi), #2 Table-Setter (OBP & BB%), #3-#4 Clean-up (RBI & H)
+        pool = pick_player(pool, ["OBP", "BB%", "PA"], [False, False, False], "#1 Leadoff (Max OBP)")
+        pool = pick_player(pool, ["OBP", "AVG", "BB%"], [False, False, False], "#2 Table-Setter")
+        pool = pick_player(pool, ["RBI", "AVG", "H"], [False, False, False], "#3 Clean-up (RBI)")
+        pool = pick_player(pool, ["RBI", "H", "OBP"], [False, False, False], "#4 Clean-up (Power)")
+
+        # Sisa urutan #5 - #10 berdasarkan Prod_Score
+        slot = 5
+        while not pool.empty and slot <= 10:
+            pool = pick_player(pool, ["Prod_Score", "OBP"], [False, False], f"#{slot} Lineup")
+            slot += 1
+
+        lineup_df = pd.DataFrame(lineup_rows)
+        display_cols = ["Role", "Player", "Gender", "PA", "AVG", "OBP", "H", "BB", "RBI", "R"]
+
+        st.markdown(f"#### Recommended Batting Order — {selected_team}")
+        st.dataframe(
+            lineup_df[display_cols],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        # Scatter Plot: OBP vs RBI untuk semua pemain tim terpilih
+        st.markdown("#### Team Batter Profile (OBP vs RBI)")
+        fig_batters = px.scatter(
+            agg,
+            x="OBP",
+            y="RBI",
+            size="PA",
+            color="Gender",
+            text="Player",
+            hover_data=["AVG", "H", "BB", "R", "PA"],
+            color_discrete_map={"M": "#0000FF", "F": "#FF55C4", "-": "#0A0E5C"},
+            height=420,
+        )
+        fig_batters.update_traces(
+            textposition="top center",
+            textfont=dict(color="#0A0E5C", size=10),
+            marker=dict(line=dict(width=1.5, color="#0A0E5C")),
+        )
+        fig_batters.update_layout(
+            paper_bgcolor="#E6E8FF",
+            plot_bgcolor="#E6E8FF",
+            font=dict(family="DM Sans, sans-serif", color="#0A0E5C", size=11),
+            dragmode=False,
+            hovermode="closest",
+            xaxis=dict(
+                fixedrange=True,
+                title="On-Base Percentage (OBP)",
+                title_font=dict(color="#0A0E5C"),
+                tickfont=dict(color="#0A0E5C"),
+                gridcolor="#C7CCFF",
+            ),
+            yaxis=dict(
+                fixedrange=True,
+                title="Runs Batted In (RBI)",
+                title_font=dict(color="#0A0E5C"),
+                tickfont=dict(color="#0A0E5C"),
+                gridcolor="#C7CCFF",
+            ),
+            legend=dict(
+                font=dict(color="#0A0E5C"),
+                title_font=dict(color="#0A0E5C"),
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="center",
+                x=0.5,
+            ),
+            margin=dict(l=10, r=10, t=50, b=10),
+        )
+        st.plotly_chart(
+            fig_batters,
+            use_container_width=True,
+            config={"displayModeBar": False, "scrollZoom": False},
+        )
