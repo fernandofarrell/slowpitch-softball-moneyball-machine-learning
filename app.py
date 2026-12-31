@@ -403,9 +403,28 @@ with tab2:
     fig_quad.update_layout(
         paper_bgcolor="#E6E8FF",
         plot_bgcolor="#E6E8FF",
-        font=dict(family="DM Sans, sans-serif", color="#0A0E5C"),
-        margin=dict(l=20, r=20, t=30, b=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        font=dict(family="DM Sans, sans-serif", color="#0A0E5C", size=12),
+        xaxis=dict(
+            title_font=dict(color="#0A0E5C"),
+            tickfont=dict(color="#0A0E5C"),
+            gridcolor="#C7CCFF",
+        ),
+        yaxis=dict(
+            autorange="reversed",
+            title_font=dict(color="#0A0E5C"),
+            tickfont=dict(color="#0A0E5C"),
+            gridcolor="#C7CCFF",
+        ),
+        legend=dict(
+            font=dict(color="#0A0E5C"),
+            title_font=dict(color="#0A0E5C"),
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="center",
+            x=0.5,
+        ),
+        margin=dict(l=10, r=10, t=50, b=10),
     )
 
     st.plotly_chart(fig_quad, use_container_width=True)
@@ -493,13 +512,32 @@ with tab3:
         textposition="outside",
         marker=dict(line=dict(width=1.5, color="#0A0E5C")),
     )
+
     fig_bar.update_layout(
         paper_bgcolor="#E6E8FF",
         plot_bgcolor="#E6E8FF",
-        font=dict(family="DM Sans, sans-serif", color="#0A0E5C"),
-        margin=dict(l=20, r=40, t=20, b=20),
-        xaxis_range=[0, 56],
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        font=dict(family="DM Sans, sans-serif", color="#0A0E5C", size=12),
+        xaxis=dict(
+            range=[0, 58],
+            title_font=dict(color="#0A0E5C"),
+            tickfont=dict(color="#0A0E5C"),
+            gridcolor="#C7CCFF",
+        ),
+        yaxis=dict(
+            title="",
+            tickfont=dict(color="#0A0E5C", size=12),
+            categoryorder="total ascending",
+        ),
+        legend=dict(
+            font=dict(color="#0A0E5C"),
+            title_font=dict(color="#0A0E5C"),
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="center",
+            x=0.5,
+        ),
+        margin=dict(l=10, r=35, t=50, b=10),
     )
     st.plotly_chart(fig_bar, use_container_width=True)
 
