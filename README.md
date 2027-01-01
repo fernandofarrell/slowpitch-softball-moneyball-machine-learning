@@ -1,6 +1,6 @@
 # Slowpitch Softball Moneyball Analytics (CDJ 2026)
 
-**Live Interactive Web App:** [https://cdj-moneyball.streamlit.app/](https://cdj-moneyball.streamlit.app/)
+**Live Interactive App:** [cdj-moneyball.streamlit.app](https://cdj-moneyball.streamlit.app)
 
 An end-to-end Data Science project testing a common belief in co-ed slowpitch softball: do games get won by heavy hitting, or by pitching control and defense? Using real tournament data scraped from CDJ 2026 (63 matches, 126 team-game performances), this project combines web scraping, feature engineering, machine learning, SHAP explainability, and an interactive Streamlit simulator.
 
@@ -77,11 +77,12 @@ To avoid data leakage (where one team from a match lands in the training set and
 
 ## Interactive Web App
 
-The deployed Streamlit app ([cdj-moneyball.streamlit.app](https://cdj-moneyball.streamlit.app/)) lets coaches, players, and recruiters explore the findings interactively:
-1. **Win Probability Simulator:** Adjust sliders for WHIP, Team OPS, Plate Discipline, Walk Rate, and Errors to see real-time win probability predictions from the Logistic Regression model.
-2. **Interactive 4-Quadrant Map:** Explore all 126 team-game performances on a Plotly scatter plot with hover tooltips showing matchups, final scores, OPS, WHIP, Strike %, and Errors.
-3. **Moneyball Insights:** Visual breakdown of pitching vs batting impact and myth-busting takeaways.
+The deployed Streamlit app ([cdj-moneyball.streamlit.app](https://cdj-moneyball.streamlit.app)) lets coaches, players, and recruiters explore the findings interactively across four modules—complete with built-in **Metrics Glossaries** for non-softball readers:
 
+1. **Win Simulator (Manual & Head-to-Head):** Adjust sliders for WHIP, Team OPS, Plate Discipline, Walk Rate, and Errors to test real-time win probabilities, or pit any two CDJ 2026 teams against each other in the **Head-to-Head Matchup Simulator** with an automated Key Mismatch Report.
+2. **Team Quadrants:** Explore all 126 team-game performances on an interactive Plotly 4-quadrant scatter plot (OPS vs. WHIP) with hover tooltips for scores, Strike %, and Errors.
+3. **Winning Factors & Mythbusters:** Visual breakdown of pitching vs. batting impact via SHAP feature importance, paired with data-backed **Tournament Mythbusters** (Female Pitcher impact, Home vs. Away win rates, and Walks vs. Hits).
+4. **Lineup Optimizer & Moneyball Index:** Generate an optimized 10-batter order for any team based on OBP and RBI, visualize individual batter profiles, and uncover **The Underrated Players** using the `OBP - AVG` Moneyball Index.
 ---
 
 ## Repository Structure
