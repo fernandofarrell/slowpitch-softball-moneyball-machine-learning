@@ -1,8 +1,10 @@
 # Slowpitch Softball Moneyball Analytics (CDJ 2026)
 
+An end-to-end Data Science project testing a common belief in co-ed slowpitch softball: do games get won by heavy hitting, or by pitching control and defense? Using real tournament data scraped from CDJ 2026 (63 matches, 126 team-game performances), this project combines web scraping, feature engineering, machine learning, SHAP explainability, and an interactive Streamlit simulator.
+
 **Live Interactive App:** [cdj-moneyball.streamlit.app](https://cdj-moneyball.streamlit.app)
 
-An end-to-end Data Science project testing a common belief in co-ed slowpitch softball: do games get won by heavy hitting, or by pitching control and defense? Using real tournament data scraped from CDJ 2026 (63 matches, 126 team-game performances), this project combines web scraping, feature engineering, machine learning, SHAP explainability, and an interactive Streamlit simulator.
+![Win Probability Simulator](images/app_simulator.png)
 
 ---
 
@@ -33,22 +35,24 @@ An end-to-end Data Science project testing a common belief in co-ed slowpitch so
 ![EDA Boxplot](images/Boxplot.png)
 
 ### 6. Scraped Dataset Preview
-**Games Data (`cdj_games.csv`)**
+##### **Games Data (`cdj_games.csv`)**
 ![Games Dataset Preview](images/preview_cdj_games.png)
-
-**Batters Data (`cdj_batters.csv`)**
-![Batters Dataset Preview](images/preview_cdj_batters.png)
-
 ---
 
 ## Data Pipeline and Feature Logic
 
-All match data was collected from `cdj-live.site` using **Playwright** (handling dynamic Next.js rendering and team tab switching via `a.chip` selectors). The raw scrape produced three clean datasets:
-* `cdj_games.csv`: 126 team-game rows (inning-by-inning scores, Runs, Hits, Errors).
-* `cdj_batters.csv`: 1,733 individual batter records.
-* `cdj_pitchers.csv`: 172 individual pitcher records.
+All match data was collected from `cdj-live.site` using Playwright (handling dynamic Next.js rendering and team tab switching via `a.chip` selectors).
 
-Before modeling, raw softball formats were cleaned and aggregated into a balanced master dataset (`df_master.csv`: 126 rows, 63 Wins vs 63 Losses, 0 missing values). This included converting softball innings notation (for example, `3.2` innings means 3 full innings plus 2 outs) and parsing pitch counts and total bases from text notes using regular expressions.
+**Raw Scraped Datasets:**
+- `cdj_games.csv`: 126 team-game rows (inning-by-inning scores, Runs, Hits, Errors).
+- `cdj_batters.csv`: 1,733 individual batter records.
+- `cdj_pitchers.csv`: 172 individual pitcher records.
+
+**Modeling Dataset:**
+- `df_master.csv`: 126 rows (63 Wins vs. 63 Losses, 0 missing values) with 36 engineered team-level features.
+
+Before modeling, raw softball formats were cleaned and aggregated into `df_master.csv`. This included converting softball innings notation (for example, `3.2` innings means 3 full innings plus 2 outs) and parsing pitch counts and total bases from text notes using regular expressions.
+
 
 ### Engineered Features
 
@@ -83,6 +87,11 @@ The deployed Streamlit app ([cdj-moneyball.streamlit.app](https://cdj-moneyball.
 2. **Team Quadrants:** Explore all 126 team-game performances on an interactive Plotly 4-quadrant scatter plot (OPS vs. WHIP) with hover tooltips for scores, Strike %, and Errors.
 3. **Winning Factors & Mythbusters:** Visual breakdown of pitching vs. batting impact via SHAP feature importance, paired with data-backed **Tournament Mythbusters** (Female Pitcher impact, Home vs. Away win rates, and Walks vs. Hits).
 4. **Lineup Optimizer & Moneyball Index:** Generate an optimized 10-batter order for any team based on OBP and RBI, visualize individual batter profiles, and uncover **The Underrated Players** using the `OBP - AVG` Moneyball Index.
+
+![Head-to-Head Matchup Simulator](images/app_matchup.png)
+![Winning Factors & Mythbusters](images/app_mythbusters.png)
+![Lineup Optimizer & Player Comparison](images/app_lineup1.png)
+![The Underrated Players](images/app_lineup2.png)
 ---
 
 ## Repository Structure
